@@ -1,18 +1,30 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
+import { MotionConfig } from 'framer-motion'
 import Landing from './pages/Landing'
-import { Login, Signup, Forgot } from './pages/Auth'
-import { DashboardShell, Overview } from './pages/Dashboard'
-import GoSan from './pages/GoSan'
-import { Notes, Questions, ExamPlanner, Coding, Internships, Cgpa, Campus, Projects, TimerPage, SettingsPage } from './pages/Modules'
+const load = <M,>(f: () => Promise<M>, k: keyof M) => lazy(async () => ({ default: (await f())[k] as React.ComponentType }))
+const auth = () => import('./pages/Auth'), dash = () => import('./pages/Dashboard'), mods = () => import('./pages/Modules')
+const Login = load(auth, 'Login'), Signup = load(auth, 'Signup'), Forgot = load(auth, 'Forgot')
+const DashboardShell = load(dash, 'DashboardShell'), Overview = load(dash, 'Overview')
+const GoSan = lazy(() => import('./pages/GoSan'))
+const Notes = load(mods, 'Notes')
+const Questions = load(mods, 'Questions')
+const ExamPlanner = load(mods, 'ExamPlanner')
+const Coding = load(mods, 'Coding')
+const Internships = load(mods, 'Internships')
+const Cgpa = load(mods, 'Cgpa')
+const Campus = load(mods, 'Campus')
+const Projects = load(mods, 'Projects')
+const TimerPage = load(mods, 'TimerPage')
+const SettingsPage = load(mods, 'SettingsPage')
 import { useAuth } from './lib/auth'
-import { Logo } from './components/ui'
+import { Logo, PageLoader, useMagnetic } from './components/ui'
 
 function Protected() {
   const { user, guest, loading } = useAuth(); const { t } = useTranslation()
-  if (loading) return <div className="grid min-h-screen place-items-center"><div className="text-center">
-    <span className="grad mx-auto block h-12 w-12 animate-pulse rounded-3xl" /><p className="muted mt-4 font-medium">{t('loading')}</p></div></div>
+  if (loading) return <><span className="sr-only">{t('loading')}</span><PageLoader /></>
   if (!user && !guest) return <Navigate to="/login" replace />
   return <DashboardShell />
 }
@@ -24,7 +36,8 @@ function NotFound() {
     <Link to="/" className="btn-primary mt-6">{t('backHome')}</Link></div></div>
 }
 export default function App() {
-  return <Routes>
+  useMagnetic()
+  return <MotionConfig reducedMotion="user"><Suspense fallback={<PageLoader />}><Routes>
     <Route path="/" element={<Landing />} />
     <Route path="/login" element={<Login />} />
     <Route path="/signup" element={<Signup />} />
@@ -44,5 +57,5 @@ export default function App() {
       <Route path="settings" element={<SettingsPage />} />
     </Route>
     <Route path="*" element={<NotFound />} />
-  </Routes>
+  </Routes></Suspense></MotionConfig>
 }

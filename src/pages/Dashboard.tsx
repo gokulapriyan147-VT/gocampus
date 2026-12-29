@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useState, Suspense } from 'react'
 import { NavLink, Outlet, Link, useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { LayoutDashboard, BookOpen, FileQuestion, Bot, CalendarClock, Code2, Briefcase, Calculator, Megaphone, FolderKanban, Timer, Settings, Menu, X, ChevronsLeft, LogOut, ArrowRight } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
-import { Logo, LanguageSelector, SampleBadge, useLocal } from '../components/ui'
+import { Logo, LanguageSelector, SampleBadge, useLocal, PageLoader } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { SAMPLE_NOTES, SAMPLE_INTERNSHIPS, WEEKLY } from '../data'
 import { PageHead, type Exam } from './Modules'
@@ -26,6 +26,7 @@ export const NAV = [
 
 export function DashboardShell() {
   const { t } = useTranslation(); const { user, profile, guest, signOut } = useAuth(); const nav = useNavigate()
+  const { pathname } = useLocation()
   const [collapsed, setCollapsed] = useState(false); const [mobile, setMobile] = useState(false)
   const name = profile?.full_name || user?.email?.split('@')[0] || 'Guest'
   const Sidebar = <div className="flex h-full flex-col p-3">
@@ -55,9 +56,14 @@ export function DashboardShell() {
           <p className="muted hidden text-sm font-medium lg:block">{t('tagline')}</p></div>
         <LanguageSelector />
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><Outlet /></main>
-      <footer className="muted px-6 pb-8 text-center text-xs">{t('rights')} · {t('createdBy')}</footer>
-    </div></div>
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6"><Suspense fallback={<PageLoader />}><motion.div key={pathname} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .25 }}><Outlet /></motion.div></Suspense></main>
+      <footer className="muted px-6 pb-28 text-center text-xs lg:pb-8">{t('rights')} · {t('createdBy')}</footer>
+    </div>
+    <nav className="glass fixed inset-x-0 bottom-0 z-40 flex pb-[env(safe-area-inset-bottom)] lg:hidden">
+      {NAV.filter(n => ['overview', 'notes', 'gosan', 'examPlanner'].includes(n.key)).map(n => <NavLink key={n.to} to={n.to} end={n.end}
+        className={({ isActive }) => `flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${isActive ? 'text-electric' : 'muted'}`}><n.icon size={20} /><span className="max-w-full truncate px-1">{t(n.key)}</span></NavLink>)}
+      <button onClick={() => setMobile(true)} aria-label="Open menu" className="muted grid flex-1 place-items-center"><Menu size={22} /></button>
+    </nav></div>
 }
 
 export function Overview() {

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion, useScroll, useTransform } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { Sparkles, BookOpen, FileQuestion, CalendarClock, Code2, Briefcase, Calculator, Megaphone, FolderKanban, Timer, LayoutDashboard, Menu, X, ArrowRight, CheckCircle2, Github, Instagram, Linkedin, Mail, Bot } from 'lucide-react'
 import { Logo, LanguageSelector, fadeUp } from '../components/ui'
@@ -23,10 +23,11 @@ const FEATURES = [
 
 export default function Landing() {
   const { t } = useTranslation(); const [menu, setMenu] = useState(false)
+  const { scrollY } = useScroll(); const lift = useTransform(scrollY, [0, 600], [0, -50])
   const { user, setGuest } = useAuth(); const nav = useNavigate()
   const explore = () => { if (user) nav('/app'); else if (!supabaseConfigured) { setGuest(true); nav('/app') } else nav('/login') }
   const links = [['#home', t('home')], ['#features', t('features')], ['#gosan', t('gosan')], ['#about', t('about')], ['#contact', t('contact')]] as const
-  return <div className="relative overflow-hidden">
+  return <div className="relative overflow-x-clip">
     <div className="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[820px] -translate-x-1/2 rounded-full bg-electric/25 blur-[130px]" />
     <div className="pointer-events-none absolute right-[-160px] top-1/3 h-96 w-96 rounded-full bg-violet2/25 blur-[120px]" />
     <header className="glass sticky top-0 z-50">
@@ -48,7 +49,10 @@ export default function Landing() {
       <section className="grid items-center gap-12 py-16 lg:grid-cols-2 lg:py-24">
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }}>
           <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold"><Sparkles size={15} className="text-cyan2" />{t('tagline')}</span>
-          <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-6xl">{t('heroTitle').split('. ')[0]}.<br /><span className="grad-text">{t('heroTitle').split('. ').slice(1).join('. ')}</span></h1>
+          <h1 className="mt-6 text-4xl font-bold leading-[1.08] tracking-tight sm:text-6xl">
+            {[t('heroTitle').split('. ')[0] + '.', t('heroTitle').split('. ').slice(1).join('. ')].map((line, i) => <span key={i} className="block overflow-hidden pb-2">
+              <motion.span initial={{ y: '110%' }} animate={{ y: 0 }} transition={{ duration: .7, delay: i * .12, ease: [.2, .8, .2, 1] }} className={`block ${i ? 'grad-text' : ''}`}>{line}</motion.span></span>)}
+          </h1>
           <p className="muted mt-5 max-w-lg text-lg">{t('heroSub')}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <button onClick={explore} className="btn-primary !px-7 !py-3.5 text-base">{t('explore')}<ArrowRight size={18} /></button>
@@ -59,8 +63,8 @@ export default function Landing() {
             {['English · தமிழ் · हिन्दी · తెలుగు · ಕನ್ನಡ', 'GoSan AI', 'Notes · Exams · Coding'].map(s => <span key={s} className="flex items-center gap-1.5"><CheckCircle2 size={15} className="text-cyan2" />{s}</span>)}
           </div>
         </motion.div>
-        <motion.div initial={{ opacity: 0, scale: .94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .8, delay: .15 }} className="float">
-          <div className="card p-5 shadow-soft">
+        <motion.div initial={{ opacity: 0, scale: .94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .8, delay: .15 }} >
+          <motion.div style={{ y: lift }}><div className="card ring-anim float p-5 shadow-glow">
             <div className="mb-4 flex items-center justify-between"><p className="font-display font-bold">{t('overview')}</p><span className="grad rounded-full px-3 py-1 text-xs font-bold text-white">GoSan AI</span></div>
             <div className="grid grid-cols-3 gap-3">{[['86%', t('studyProgress')], ['12', t('notes')], ['5', t('upcomingExams')]].map(([v, l]) =>
               <div key={l} className="glass rounded-2xl p-3 text-center"><p className="font-grotesk text-2xl font-bold grad-text">{v}</p><p className="muted mt-1 line-clamp-2 text-[11px]">{l}</p></div>)}</div>
@@ -69,7 +73,7 @@ export default function Landing() {
             <p className="muted mt-2 text-xs">{t('weeklyProductivity')} · {t('sample')}</p>
             <div className="glass mt-4 flex items-center gap-3 rounded-2xl p-3.5"><span className="grad grid h-9 w-9 shrink-0 place-items-center rounded-xl text-white"><Bot size={18} /></span>
               <p className="text-sm"><b>GoSan:</b> <span className="muted">{t('gosanTagline')}</span></p></div>
-          </div>
+          </div></motion.div>
         </motion.div>
       </section>
 
@@ -84,7 +88,7 @@ export default function Landing() {
       </section>
 
       <section id="gosan" className="scroll-mt-24 py-14">
-        <motion.div {...fadeUp} className="card relative overflow-hidden p-8 text-center sm:p-12">
+        <motion.div {...fadeUp} className="card ring-anim overflow-hidden p-8 text-center sm:p-12">
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-electric/15 via-violet2/15 to-cyan2/10" />
           <div className="relative"><span className="grad mx-auto grid h-16 w-16 place-items-center rounded-3xl text-white shadow-glow"><Bot size={30} /></span>
             <h2 className="mt-5 font-display text-3xl font-extrabold sm:text-4xl">GoSan AI</h2>

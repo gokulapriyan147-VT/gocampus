@@ -46,3 +46,22 @@ export function useLocal<T>(key: string, init: T): [T, (v: T | ((p: T) => T)) =>
   const set = (v: T | ((p: T) => T)) => setVal(prev => { const next = typeof v === 'function' ? (v as any)(prev) : v; localStorage.setItem(key, JSON.stringify(next)); return next })
   return [val, set]
 }
+
+export function PageLoader() {
+  return <div role="status" aria-label="Loading" className="mx-auto grid w-full max-w-7xl gap-4 p-6 sm:grid-cols-3">
+    <div className="skeleton h-16 sm:col-span-3" />{[0, 1, 2].map(i => <div key={i} className="skeleton h-32" />)}<div className="skeleton h-64 sm:col-span-3" /></div>
+}
+export function useMagnetic() {
+  useEffect(() => {
+    if (!matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return
+    let last: HTMLElement | null = null
+    const move = (e: PointerEvent) => {
+      const el = (e.target as Element).closest<HTMLElement>('.btn-primary')
+      if (last && last !== el) last.style.translate = ''
+      if (el) { const r = el.getBoundingClientRect(); el.style.translate = `${(e.clientX - r.left - r.width / 2) * .12}px ${(e.clientY - r.top - r.height / 2) * .2}px` }
+      last = el
+    }
+    document.addEventListener('pointermove', move)
+    return () => document.removeEventListener('pointermove', move)
+  }, [])
+}
