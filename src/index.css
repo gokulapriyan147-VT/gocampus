@@ -1,0 +1,23 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+:root{--bg:#F1F5F9;--surface:rgba(255,255,255,.82);--surface2:#fff;--text:#0B1020;--muted:#475569;--border:rgba(11,16,32,.1)}
+.dark{--bg:#080B14;--surface:rgba(255,255,255,.05);--surface2:#0B1020;--text:#F8FAFC;--muted:#94A3B8;--border:rgba(255,255,255,.1)}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;transition:background .3s,color .3s}
+.glass{background:var(--surface);border:1px solid var(--border);backdrop-filter:blur(16px)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:1.25rem;backdrop-filter:blur(16px)}
+.muted{color:var(--muted)}
+.grad{background:linear-gradient(135deg,#4F7CFF,#8B5CF6 55%,#22D3EE)}
+.grad-text{background:linear-gradient(90deg,#4F7CFF,#8B5CF6,#22D3EE);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{ @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 font-semibold transition hover:scale-[1.03] active:scale-95; }
+.btn-primary{ @apply btn text-white shadow-glow; background:linear-gradient(135deg,#4F7CFF,#8B5CF6); }
+.btn-ghost{ @apply btn; border:1px solid var(--border); background:var(--surface); color:var(--text); }
+.input{width:100%;border-radius:.9rem;padding:.7rem 1rem;background:var(--surface);border:1px solid var(--border);color:var(--text);outline:none}
+.input:focus{border-color:#4F7CFF;box-shadow:0 0 0 3px rgba(79,124,255,.25)}
+select.input option{color:#0B1020}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(139,92,246,.5);border-radius:99px}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.float{animation:float 6s ease-in-out infinite}
+@keyframes pulse-dot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.typing span{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8B5CF6;margin:0 2px;animation:pulse-dot 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+pre{overflow-x:auto}
