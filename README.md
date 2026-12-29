@@ -67,7 +67,7 @@ Get a Gemini key from https://aistudio.google.com/apikey. It is read only by `ap
 2. In **Settings → Environment Variables** add all three:
    `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `GEMINI_API_KEY` (server-only).
 3. Deploy, then add the Vercel domain to Supabase **Authentication → URL Configuration**.
-4. Optional: set `GEMINI_MODEL` to override the default `gemini-2.0-flash` model.
+4. Optional: set `GEMINI_MODEL` to override the default `gemini-3.8-flash` model.
 
 Note: `npm run dev` (Vite) does not run `api/gosan.ts`; use `vercel dev` locally, or test GoSan AI
 on the deployed site. Without the key/endpoint, GoSan shows a clear configuration message.

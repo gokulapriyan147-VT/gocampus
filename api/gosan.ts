@@ -23,7 +23,7 @@ export default async function handler(req: any, res: any) {
       role: m.role === 'assistant' ? 'model' : 'user',
       parts: [{ text: String(m.content ?? '').slice(0, 8000) }],
     }))
-    const model = process.env.GEMINI_MODEL || 'gemini-2.0-flash'
+    const model = process.env.GEMINI_MODEL || 'gemini-3.8-flash'
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
